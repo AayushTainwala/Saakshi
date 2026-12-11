@@ -9,6 +9,7 @@ The pickup file for build sessions: where things stand, what is next, and the qu
 - **The spec is settled text.** [SPEC.md](SPEC.md) states each feature once, as decided today, with its state (built, to build, later). The history is in [SPEC_CHANGELOG.md](SPEC_CHANGELOG.md). Section numbers and module codes did not change, so comments in the code that cite them still point to the right place. When the spec changes, add a line to the change log in the same pull request.
 - **The builder's next piece is "when a recording stops by itself"** (the owner's decisions of 13 and 14 Nov): [briefs/2026-11-14-when-a-recording-stops.md](briefs/2026-11-14-when-a-recording-stops.md). It reworks the storage behaviour built in repair round A.
 - **New feature code is otherwise paused** (owner, 10 Nov) until repairs 1 to 4 below are done. Group 3.1 (documents only) may go ahead. Parts 2, 3 and 4 of round 2 wait.
+- **Where the work happens (11 Dec):** only in Claude Code on the owner's Mac, in `~/Code/Saakshi`; no cloud sessions. "The review session" and "builder" below now mean local sessions or sub-agents, and a review is still done by one that did not write the code.
 - **Pace:** no deadline. The next goal is a beta for about 50 testers on iPhone and Android ([BUILD_PLAN.md](BUILD_PLAN.md), "Road to the beta").
 
 ## The owner's features-by-build table
@@ -17,12 +18,12 @@ The pickup file for build sessions: where things stand, what is next, and the qu
 - **The spec is the master.** If the two disagree, the spec is right and the table is fixed.
 - **When you change the spec,** change the table's data in the same pull request. For a feature you have built, that usually means moving its text from the box of a planned build into the round 2 column (the code on `main`), and marking the box `new` or `changed`. Write for the owner: plain words, what happens to a user, no file or function names. Each row names the spec heading it mirrors (`spec`), each box has a `mark` (`new`, `changed`, `same`, `none`), and a `changed` box with `"adds": true` keeps the text of the build before and adds to it.
 - **Check it:** `node tools/features-table/check.mjs`. It fails if a row points at a heading the spec no longer has, or if a feature heading in the spec has no row. The tests run it.
-- **The page** is republished by the review session, at the same address: `node tools/features-table/build.mjs <file>` makes the page from the data.
+- **The page** is republished from the Mac by a local session, at the same address: `node tools/features-table/build.mjs <file>` makes the page from the data.
 
 ## How work is merged
 
 - **Every change to `main` goes through a pull request**, and GitHub refuses the merge until the `check` job passes (ruleset `main`, active from 10 Nov). Nobody can push to `main` directly.
-- **The owner merges.** He first asks the review session to check each builder pull request.
+- **The owner merges.** He first has each pull request checked by a review that did not write it (a sub-agent or another local session).
 - **Native code** (Kotlin, Swift) waits for both native builds, and for a review by a session that did not write the code.
 - **Legal or privacy text** is marked `NEEDS OWNER REVIEW` and waits for the owner's reading.
 
@@ -112,7 +113,7 @@ Set up by Stream A in the shell pull request. Follow these so streams don't coll
 - **Theme:** `useTheme()` from `@/theme` gives `{ scheme, colors }`; tokens (`spacing`, `radius`, `typography`, `touchTarget = 56`) are in `src/theme/tokens.ts`. Body text is 18 pt, nothing under 16 pt. `src/theme/__tests__/theme.test.ts` checks WCAG contrast for both palettes; keep it passing if you change colours.
 - **Shared components** in `src/components/`: `Screen`, `AppText` (variants `small`, `body`, `label`, `heading`, `title`, `mono`), `Button` (`primary`, `secondary`, `danger`; at least 56 pt tall), `Card`, `OptionGroup`.
 - **Tests:** `npx jest` (preset `jest-expo`, Testing Library for React Native v14, where `render` and `fireEvent` are async). Name tests `*.test.ts(x)` and put them in `__tests__/` beside the code (other files there, such as fakes, are not run as tests), never inside `src/app/` (every file there is a route). CI runs typecheck, lint and tests.
-- **`expo-doctor`:** two of its checks need `exp.host` and `reactnative.directory`, which this cloud environment can't reach; the remaining checks pass.
+- **`expo-doctor`:** all 20 checks run on the Mac (the old cloud environment couldn't reach `exp.host` and `reactnative.directory`, so two never ran). On 11 Dec 2026, 18 passed. The two that had never run report 30 packages behind the versions SDK 58 expects, and a missing peer dependency: `expo-asset`, which `expo-audio` needs (Expo warns the app may crash outside Expo Go without it). Both belong in row 5, Tidy-ups.
 
 ## Where everything else is
 
