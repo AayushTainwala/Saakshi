@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, openSync, rmSync, writeSync, closeSync } from 'node:fs';
+import { mkdtempSync, openSync, rmSync, statSync, writeSync, closeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { crc32 as zlibCrc32 } from 'node:zlib';
@@ -78,9 +78,9 @@ describe.each([false, true])('writeZip (forceZip64: %s)', (forceZip64) => {
 
 it('reports the archive size', async () => {
   const { dir, path, result } = await zipToFile([bytesEntry('a', new Uint8Array(10), modified)]);
-  const size = execFileSync('stat', ['-c', '%s', path], { encoding: 'utf8' }).trim();
+  const size = statSync(path).size;
   rmSync(dir, { recursive: true, force: true });
-  expect(result.size).toBe(Number(size));
+  expect(result.size).toBe(size);
 });
 
 it('refuses an entry that writes the wrong number of bytes', async () => {
