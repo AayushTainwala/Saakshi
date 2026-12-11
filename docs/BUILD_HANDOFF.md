@@ -2,6 +2,27 @@
 
 The pickup file for build sessions: where things stand, what is next, and the questions open with the owner. Read [CLAUDE.md](../CLAUDE.md) first. This page is kept short. Reports of finished rounds are in [handoff/](handoff/) and are listed at the end.
 
+## Start here: the next session (owner, 11 Dec 2026)
+
+Saakshi is now worked on only on the owner's Mac (see CLAUDE.md, "Where the work happens"). Work in phases, one session each (research, plan, build), and hand over to a fresh session at each boundary (rule 6 in `~/Code/CLAUDE.md`). Do these in order:
+
+1. **Get onto `main`.** If pull request #53 ("Work on the Mac, not in cloud sessions") is not merged yet, ask the owner to merge it. Then `git checkout main && git pull`. The Mac's copy had fallen 145 commits behind on 11 Dec.
+2. **Security round: the owner's first priority (11 Dec).** It comes before everything in the work queue below. Saakshi holds recordings, locations and contacts of people in danger. Use the security skills now on the Mac (local copies, checked with NVIDIA SkillSpector on 11 Dec):
+   - `supply-chain-risk-auditor`: known problems and abandoned packages among the dependencies (about 1,380 npm packages). It sends package names, never code, to public package databases (OSV, deps.dev, npm, PyPI, OpenSSF Scorecard, GitHub).
+   - `sharp-edges`: designs and settings that make security mistakes easy.
+   - `differential-review`: a security review of changes and their blast radius.
+   - Claude Code's built-in `/security-review`.
+   - Trail of Bits' insecure-defaults audit (fallback secrets, default passwords, settings that fail open, weak encryption, debug leaks). It is a multi-agent workflow. Start that session with `claude --plugin-dir ~/Code/.claude/plugins-local/insecure-defaults`, and get the owner's yes before running `/insecure-defaults:audit`, because it starts several helper agents.
+
+   Look hardest at: evidence integrity and signing keys, the live location link and positions, server calls, the secret code and its reset, stored recordings, notifications, and permissions. **Research first:** write the findings to `docs/handoff/security-round.md` in plain English, worst first. **Then plan** the fixes with the owner (a brief in `docs/briefs/`). **Then build.** Native code still needs a review by a session that did not write it.
+3. **Dependencies (found by `npx expo-doctor` on 11 Dec).**
+   - The peer dependency `expo-asset` is missing. `expo-audio` needs it, and Expo warns the app may crash outside Expo Go without it.
+   - 30 packages are behind the versions SDK 58 expects.
+
+   **Look up the official instructions before changing versions:** use Expo's own upgrade skill (`expo:expo-upgrade`, which loads in this project) and the versioned Expo docs, as `AGENTS.md` already requires. The owner's note: Addy Osmani's `source-driven-development` skill (github.com/addyosmani/agent-skills, `skills/source-driven-development`) teaches the same habit. Read it at this step if it helps; it is not installed.
+4. **Before the beta:** look up Addy Osmani's launch checklist, `shipping-and-launch` (github.com/addyosmani/agent-skills, `skills/shipping-and-launch`), and compare it with [release/checklist.md](release/checklist.md). This is a note for that step; it is not installed.
+5. Then the work queue below, in its order.
+
 ## Where things stand (14 Nov 2026)
 
 - **On `main`:** R1 and R2 (#1 to #9), fix round 1 (#16 to #27), round 2, Part 1 with groups 1.6 and 1.7 (#31 to #36, #41, #43), and repair round A, groups 1 to 3 (#45, #46, #47). Typecheck, lint, 695 tests and both native builds pass. The bundle format is 0.11.
@@ -27,12 +48,13 @@ The pickup file for build sessions: where things stand, what is next, and the qu
 - **Native code** (Kotlin, Swift) waits for both native builds, and for a review by a session that did not write the code.
 - **Legal or privacy text** is marked `NEEDS OWNER REVIEW` and waits for the owner's reading.
 
-## The work queue (owner's order, 10 Nov; updated 14 Nov)
+## The work queue (owner's order, 10 Nov; updated 14 Nov; security round put first on 11 Dec)
 
 The repairs come from the review of `main` on 10 Nov. Each round gets a brief in [briefs/](briefs/) before a builder starts; a round with no brief yet is not ready to build. A builder writes its report on this page, under its own heading `## Report: <round or group>`, with what was built, what was not verified, and anything marked `NEEDS OWNER REVIEW`.
 
 | # | Work | What it covers | State |
 |---|---|---|---|
+| 0 | **Security round** (owner, 11 Dec: first) | Dependencies, risky designs, insecure defaults and a security review of the code, with the security skills now on the Mac; then fixes. See "Start here", step 2. | Not started. Research, then a brief with the owner, then fixes. |
 | 1 | **Run on phones** | The owner's Android phone (when it arrives; no emulator sitting); the iPhone tests owed for round 2, Part 1, groups 1.6 and 1.7, and repair round A; then test sections D to J. One fix round follows what they find. | The owner's sittings; the review session makes the test page. It carries the rate measurements and the owner's four parked questions. Storage tests wait for the build after row 2b. Test builds: [release/try-a-build.md](release/try-a-build.md). |
 | 2 | **Repair round A: evidence that survives** | The bookkeeping file (`session.json`) written safely and rebuilt from the signed records if unreadable; free storage watched, stage one; one file per signing key, never overwritten. | **Merged on 10 Nov** (#45, #46, #47), each reviewed by a session that did not write it. Report: [handoff/repair-round-a.md](handoff/repair-round-a.md). There is no separate follow-up: its two items (signed records written in one step; the keep-free amount starting at a tenth of a small phone) are in row 2b. |
 | 2b | **When a recording stops by itself** | The storage rework (no sound-only step; a 300 MB floor for video and a last floor of about 50 MB; starting below the keep-free amount); the battery reserve; two efficiency switches; a time limit with a vibration warning; "My phone is being taken" exempt; signed records written in one step; the hash report's low-battery words; a new bundle-format version. | **Ready to build.** Brief: [briefs/2026-11-14-when-a-recording-stops.md](briefs/2026-11-14-when-a-recording-stops.md). The owner decided on 13 Nov that all of it is built together, as the builder's next piece. |
