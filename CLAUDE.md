@@ -6,6 +6,10 @@ Saakshi ("witness") is a free, open-source (MIT) iPhone and Android app that hel
 
 Since 11 Dec 2026 Saakshi is worked on only in Claude Code on the owner's Mac, in `~/Code/Saakshi`, like his other projects. There are no cloud sessions. Where the handoff speaks of a "builder" and a "review session", both are local now: a change is reviewed by a sub-agent or a separate local session that did not write it. Every check runs on the Mac: `npm ci`, typecheck, lint, `npx jest` and `npx expo-doctor`.
 
+## First thing in every session
+
+Whatever the owner's first message is (for example "let's work on Saakshi"), start by showing the "Start here: the next session" list from `docs/BUILD_HANDOFF.md`, as a short numbered list saying which steps are done and which is next. Then go on. Keep that list current: tick off steps when they are finished, add new ones the owner asks for, and keep it at the top of the handoff.
+
 ## Read first, every session
 
 1. `docs/BUILD_HANDOFF.md`: where things stand and what is next. Update it before you finish.
